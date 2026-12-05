@@ -6,7 +6,7 @@ This project integrated RGB-D perception, 3D localisation, right-arm motion plan
 
 The system detects an upright bottle on a table using the robot's head-mounted RGB-D camera, estimates its position relative to the robot, plans a route for the right arm, grasps and lifts the bottle, and opens the hand when a person pulls on the object.
 
-The pipeline was brought together so that a single command could initiate perception, planning and execution. This was an operator-supervised demonstration, not an autonomous mobile manipulation system: the bottle was placed in advance, the robot operated with a harness, emergency stop and spotter, and a person initiated the handover by pulling the bottle.
+The pipeline was brought together so that a single command could initiate perception, planning and execution. This was an operator-supervised demonstration, not an autonomous mobile manipulation system: the bottle was placed in advance, the robot operated with a harness, emergency stop and spotter, and a person initiated the handover by pulling the bottle. The demonstrated grasping positions were several points within a small region in front of the robot; the project has not established performance across the arm's full workspace.
 
 ## Engineering objective
 
