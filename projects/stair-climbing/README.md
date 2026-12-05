@@ -2,99 +2,109 @@
 
 ## Overview
 
-This project involved developing and evaluating a blind reinforcement-learning locomotion policy that enabled a waist-locked Unitree G1 humanoid robot to climb ordinary building stairs. The work progressed from simulation-based training through MuJoCo simulation-to-simulation testing to physical robot deployment.
+I trained and evaluated a blind, proprioception-only PPO locomotion policy for forward stair ascent on a waist-locked Unitree G1 humanoid in Isaac Lab, using Unitree's RL framework and RSL-RL. The work progressed from simulation training and MuJoCo evaluation to a supervised physical demonstration.
 
-The physical demonstration used the robot with Inspire RH56DFTP hands attached. The robot successfully climbed six stairs across approximately three to four test runs.
+On 19 November 2026, the robot climbed five or six steps of a concrete staircase in each of three or four attempts. All reported attempts completed the ascent, with spotters nearby. The robot drifted to the right on every attempt. These are demonstration results, not a statistically meaningful hardware success rate.
 
-## Objective
+## Objective and observation choice
 
-Develop a locomotion policy for forward stair ascent on the Unitree G1. The stair-climbing method was not prescribed in advance.
+The objective was to develop a locomotion policy for forward stair ascent on the Unitree G1. The project used proprioceptive observations rather than visual stair perception. This was a practical choice for the project: the G1's LiDAR was mounted high and could not see the ground immediately in front of its feet, and the team needed results quickly. It was not a claim that visual perception is unnecessary for general stair navigation.
 
 ## My contributions
 
-Within a collaborative research effort and with mentor guidance, my work included:
+Within a collaborative research effort and with mentor guidance, I:
 
-- Replicating the Unitree G1 29-DoF model and waist-lock model for the training workflow.
-- Working with the existing pyramid-stairs training environment.
-- Training a blind stair-climbing policy.
-- Evaluating policies and carrying out fine-tuning.
-- Testing the policy in MuJoCo as a simulation-to-simulation validation step.
-- Deploying the policy on the physical Unitree G1.
-- Progressively testing on bricks and smaller obstacles before testing on ordinary building stairs.
-- Observing and documenting failure modes during physical evaluation.
+- Worked with the existing pyramid-stairs training environment and the waist-locked G1 configuration.
+- Trained and evaluated PPO policies using the RSL-RL implementation.
+- Discarded earlier candidate policies that showed unstable posture, insufficient leg lift, or short strides.
+- Extended the training setup across stair heights of 8–20 cm and two tread depths, 28 and 34 cm.
+- Added a foot-clearance target and a penalty on foot impact force.
+- Ran training and evaluated candidate checkpoints at each tested height; an intermediate checkpoint failed at 18 and 20 cm, so I selected the later checkpoint based on the height-by-height tests.
+- Evaluated the policy in MuJoCo and ran the physical robot tests.
+- Observed and documented the policy's limitations and failure modes.
 
-Physical testing was conducted with assistance from the team.
+Much of the stair-project code was developed with AI coding assistance. I set the goals, ran the robot tests, evaluated the results, and decided what to retain. This description distinguishes my work from the underlying frameworks and collaborative project.
 
-## Technical approach
+## Training and evaluation setup
 
-The work used a simulation-first reinforcement-learning workflow. A policy was trained in the existing pyramid-stairs environment and evaluated in simulation. Candidate policies were then tested in MuJoCo before deployment on the physical humanoid.
+The final policy was trained in the existing pyramid-stairs environment. The training setup included:
 
-The policy was blind in the sense that the locomotion policy relied on proprioceptive observations rather than visual stair perception.
+- Stair heights from 8 to 20 cm.
+- Tread depths of 28 cm and 34 cm.
+- Randomised action latency from 0 to 40 ms.
+- Randomisation of hand mass, motor gains, torso centre of mass, and friction.
+- The Inspire RH56DFTP hands' added mass, which mattered to the robot's dynamics.
 
-**Frameworks and platforms identified during the work:**
+The policy was blind in the sense that it used proprioceptive observations rather than visual stair perception.
 
-- Unitree RL Lab
-- NVIDIA Isaac Lab
-- RSL-RL (the training/playback workflow used this library; the exact algorithm configuration for the customised task has not yet been independently confirmed)
-- MuJoCo
-- Unitree G1, 29-DoF configuration
+## Simulation results
 
-## Engineering challenges
+### Baseline MuJoCo tests
 
-### Waist-locked locomotion
+On a wide platform with solid risers—the conditions represented in the training setup—the policy reached the top in 10/10 trials at each of five tested heights: 10, 13, 15, 18, and 20 cm. This means ten trials per height, not ten trials total.
 
-The most difficult part was obtaining useful stair-climbing behaviour on the physical robot with a waist-locked configuration. Several earlier policies trained for roughly 10,000–15,000 iterations were discarded because they produced unsuitable posture, insufficient leg lift, or inadequate stride length.
+### Harsher MuJoCo tests
 
-The policy also had to operate with the mass of the Inspire RH56DFTP hands accounted for. The hands remained attached during physical testing, and the robot climbed the stairs in that configuration.
+The harsher test combined:
 
-### Environment-induced directional bias
+- 40 ms action delay.
+- Leg gains scaled to 85%.
+- 2 kg added to the torso.
 
-The training used the existing pyramid-stairs environment rather than a custom stair environment. Its stair surfaces were relatively wide. During training, the robot developed a rightward drift as part of its learned climbing behaviour, and rightward drift was also observed during physical stair ascent.
+Under this combined setting, the policy reached the top in:
 
-This is documented as an observed behaviour associated with the training environment; the precise causal mechanism has not been isolated.
+| Stair height | Successful trials |
+|---|---:|
+| 13 cm | 10/10 |
+| 15 cm | 7/10 |
+| 18 cm | 6/10 |
 
-## Evaluation and results
+These results describe the specified simulation tests only; they are not hardware success rates.
 
-### Simulation
+### Reconstructed lab staircase
 
-The policy demonstrated stair climbing in simulation before physical deployment. MuJoCo was used for simulation-to-simulation testing.
+The lab's metal staircase had open risers and treads approximately 26–27 cm deep, shorter than the 28–34 cm tread depths used for training. When I reconstructed that staircase in simulation, the recorded results were substantially lower than on the wide, solid-riser platform (including runs recorded as 1–7 successes in 20 trials and 4/10). These were separate tests, not a combined success rate. A version was retrained for the reconstructed staircase, but it has not been tested on the physical staircase.
 
-### Physical testing
+The difference illustrates a limitation of the original training distribution. It does not establish performance on the lab staircase in hardware.
+
+## Physical demonstration
 
 | Attribute | Observation |
 |---|---|
-| Robot | Unitree G1, 29-DoF |
-| Waist configuration | Waist-locked |
+| Robot | Unitree G1, waist-locked |
 | Attached hardware | Inspire RH56DFTP hands |
-| Test stairs | Ordinary building stairs |
-| Approximate stair height | 15–17 cm |
-| Approximate stair width | 80–100 cm (estimated) |
-| Demonstrated ascent | Six stairs |
-| Number of successful runs reported | Approximately 3–4 |
+| Test date | 19 November 2026 |
+| Stair surface | Concrete |
+| Riser height | Approximately 15–16 cm |
+| Width | Approximately 80–100 cm |
+| Steps climbed | Five or six |
+| Attempts | Three or four; all reported attempts completed the ascent |
+| Safety | Spotters nearby |
 
-These are reported demonstration results, not a statistically established success rate or a claim of robust performance across varied stair geometries.
+The policy drifted to the right on every hardware attempt. The drift first appeared in simulation, not during training, and its cause has not been isolated. The robot also walked heavily on flat ground. A later fine-tune made the gait noticeably softer on the robot, judged from the sound and impact of the steps.
 
 ## Observed limitations
 
-- The policy was less effective on stairs with narrower treads.
-- Rightward drift occurred during stair ascent.
-- The policy supported forward stair climbing; sideways and backward stair navigation were not demonstrated.
-- The learned gait produced heavy steps on flat ground.
-- Switching from the stair policy to the built-in walking controller during operation caused the robot to enter damping mode and fall. As a result, movement between locations and transitions between locomotion modes were difficult.
+- **Training-distribution gap:** the policy's 10/10 baseline results were obtained on a wide platform with solid risers, not on every staircase geometry.
+- **Shorter treads and open risers:** the reconstructed lab staircase was outside the tread-depth range used in training; the retrained version has not been tested on hardware.
+- **Directional drift:** rightward drift appeared in simulation and occurred on every reported hardware attempt. Its cause remains open.
+- **Flat-ground gait:** the stair gait was heavy on flat ground, although a later fine-tune softened it.
+- **Policy transitions:** the robot cannot hand control from a custom policy to its built-in controller without entering damping mode, which causes it to fall. I have been testing transitions between two custom policies; several hardware tests completed without entering damping mode, but a robust transition has not been established.
+- **Limited hardware evidence:** three or four supervised attempts demonstrate that the approach can work, not that it is reliable across staircases.
 
-## Future directions
+## Research directions
 
-A proposed next step was to train a separate navigation/locomotion policy and investigate safe transitions between policies, allowing the robot to use different behaviours for stair ascent and general navigation. This remained a proposed direction and was not completed as part of the reported demonstration.
+The failures suggest several questions for further study:
 
-Other potential investigation areas include evaluating varied stair widths, reducing directional drift, improving flat-ground gait quality, and designing a validated policy-transition procedure.
+1. How can learned locomotion generalise across staircase geometry, especially tread depth and open risers?
+2. What additional information could exteroceptive perception provide when a proprioception-only policy encounters unfamiliar stairs?
+3. How can a robot safely switch between learned locomotion behaviours for stair ascent and general navigation without falling?
+4. How can directional drift and heavy flat-ground gait be measured and reduced through controlled experiments?
+
+These are future research questions, not completed results.
 
 ## Scope and disclosure
 
-This case study is a high-level description of work performed in a collaborative research setting. It deliberately excludes source code, model weights, internal configuration values, deployment implementation details, and non-public research artefacts. It should be shared publicly only to the extent permitted by the relevant institution and project supervisors.
+This case study is a high-level description of work performed in a collaborative research setting. It excludes source code, model weights, internal deployment details, and non-public research artefacts. It should be shared publicly only to the extent permitted by the relevant institution and project supervisors.
 
-## Accuracy notes
-
-- The stair environment was the existing pyramid-stairs environment, not a custom-built environment.
-- The physical result reported here is six stairs across approximately three to four runs.
-- The approximate stair dimensions are estimates, not measured specifications.
-- PPO is not asserted as a confirmed algorithm for the customised stair task; the exact training configuration has not yet been verified.
+The results are specific to the described training and evaluation conditions. No claim is made that the policy solves general stair navigation or is ready for unsupervised deployment.
