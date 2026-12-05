@@ -120,7 +120,7 @@ The following results are supported by the available project logs or operator re
 | Multiple target positions | Demonstrated at several positions inside a small reachable zone; not an arbitrary workspace |
 | Continuous arm reach | A logged run completed the continuous reach in approximately 20 seconds, replacing the earlier stop-and-go motion |
 | Higher reach speed | A faster setting was reported to work at two positions; this was operator-reported |
-| Tug detection | A tug event was recorded by the on-robot detector; the complete handover release was reported working |
+| Tug-triggered handover | In five or six physical tests, the hand released the bottle each time; false-trigger and missed-pull rates were not measured |
 | Tracking performance | Peak joint tracking error remained below approximately six degrees in the cited later test logs; this is not a general performance guarantee |
 | Reach-envelope sweep | A grid of candidate positions was evaluated by the kinematic planner; this was a planning test, not a physical validation of every position |
 
