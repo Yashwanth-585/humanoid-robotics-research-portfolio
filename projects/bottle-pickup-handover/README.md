@@ -6,7 +6,7 @@ This project integrated RGB-D perception, 3D localisation, right-arm motion plan
 
 The system detects an upright bottle on a table using the robot's head-mounted RGB-D camera, estimates its position relative to the robot, plans a route for the right arm, grasps and lifts the bottle, and opens the hand when a person pulls on the object.
 
-The pipeline was brought together so that a single command could initiate perception, planning and execution. This was an operator-supervised demonstration, not an autonomous mobile manipulation system: the bottle was placed in advance, the robot operated with a harness, emergency stop and spotter, and a person initiated the handover by pulling the bottle.
+The pipeline was brought together so that a single command could initiate perception, planning and execution. This was an operator-supervised demonstration, not an autonomous mobile manipulation system: the bottle was placed in advance, the robot operated with a harness, emergency stop and spotter, and a person initiated the handover by pulling the bottle. The demonstrated grasping positions were several points within a small region in front of the robot; the project has not established performance across the arm's full workspace.
 
 ## Engineering objective
 
@@ -59,7 +59,7 @@ A target-stability gate required several fresh detections to agree within a smal
 
 The camera-frame point was transformed into the robot's torso frame using the camera's nominal mounting geometry and an empirically measured pitch correction derived from a table-plane measurement.
 
-This provided a robot-relative target for manipulation. It was not a full, independently validated hand-eye calibration: some scene and tool offsets were measured or adjusted manually, and absolute localisation error against ground truth was not measured.
+This provided a robot-relative target for manipulation. The transform used the camera's nominal mounting geometry and a measured pitch correction. It was not a full, independently validated hand-eye calibration: some offsets were tuned manually, and absolute localisation error against ground truth was not measured. Once the route was planned, the camera did not correct the target during execution, so an estimation error could carry through to the grasp.
 
 ### 3. Right-arm route planning and inverse kinematics
 
@@ -94,7 +94,7 @@ The hand's tactile and force channels were available for monitoring, but the for
 
 ## My contribution and use of AI-assisted development
 
-This project used substantial AI-assisted coding with Claude. The distinction between my work and the tools and libraries is important.
+I wrote the baseline bottle-pickup implementation myself. My work included specifying the manipulation objective, building the initial perception-to-grasp sequence, operating the physical robot, and iterating from observed failures. In later development, I used Claude as a coding assistant for portions of the motion-profile, automation and tug-detection logic. The distinction between my work and existing tools or AI-assisted later refinements is important.
 
 **My work included:**
 
@@ -107,7 +107,7 @@ This project used substantial AI-assisted coding with Claude. The distinction be
 
 **AI assistance and existing components:**
 
-Claude wrote and revised substantial portions of the implementation from my specifications, observations and logs, including parts of the motion-profile, automation and tug-detection logic. The project also used existing YOLOv8, RealSense, Pinocchio and vendor SDK components. I do not claim those libraries, pretrained models or vendor interfaces as original work.
+Claude assisted with later revisions of parts of the motion-profile, automation and tug-detection logic based on my specifications, observations and logs. The project also used existing YOLOv8, RealSense, Pinocchio and vendor SDK components. I do not claim those libraries, pretrained models or vendor interfaces as original work.
 
 ## Physical validation and demonstrated outcomes
 
@@ -116,7 +116,7 @@ The following results are supported by the available project logs or operator re
 | Demonstration | Evidence and scope |
 |---|---|
 | Integrated detection, localisation, planning, reach, grasp and lift | Repeated physical-robot runs initiated through one command; no complete trial denominator is available |
-| Successful bottle lift | Logged successes include an earlier lift trial and later tests at three bottle positions |
+| Successful bottle lift | Physical pick-and-lift was demonstrated at several positions within a small reachable region; some positions still produced finger contact that nudged the bottle |
 | Multiple target positions | Demonstrated at several positions inside a small reachable zone; not an arbitrary workspace |
 | Continuous arm reach | A logged run completed the continuous reach in approximately 20 seconds, replacing the earlier stop-and-go motion |
 | Higher reach speed | A faster setting was reported to work at two positions; this was operator-reported |
@@ -124,7 +124,7 @@ The following results are supported by the available project logs or operator re
 | Tracking performance | Peak joint tracking error remained below approximately six degrees in the cited later test logs; this is not a general performance guarantee |
 | Reach-envelope sweep | A grid of candidate positions was evaluated by the kinematic planner; this was a planning test, not a physical validation of every position |
 
-There is no complete trial table, measured success rate, or localisation-accuracy evaluation against ground truth. Accordingly, this case study makes no numerical reliability or generalisation claim.
+There is no complete trial table, measured success rate, or localisation-accuracy evaluation against ground truth. At some tested positions, the fingers still nudged the bottle during approach or grasp. Accordingly, this case study makes no numerical reliability or generalisation claim.
 
 A separate vision-language-action policy experiment in simulation reached near the bottle but did not close the hand. It was not part of the physical pick-and-handover pipeline described here.
 
