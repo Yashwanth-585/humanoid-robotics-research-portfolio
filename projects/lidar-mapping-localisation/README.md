@@ -57,9 +57,9 @@ The localisation implementation included separate components for global scan-to-
 
 ### 3. Localisation validation
 
-A controlled movement test was used to compare the estimated trajectory with the robot's movement. The handoff record describes an excursion of approximately 1–1.7 m followed by a return, with approximately 7 cm of planar return error.
+A controlled movement test was used to compare the estimated trajectory with the robot's movement. The handoff record describes a controlled excursion of approximately 1–1.7 m followed by a return. The available record does not establish a sufficiently verified ground-truth comparison to report a localisation-accuracy figure.
 
-This was a controlled localisation test. It should not be interpreted as a comprehensive accuracy benchmark, long-duration drift evaluation, or autonomous navigation result.
+This was a controlled movement test. It should not be interpreted as a comprehensive accuracy benchmark, a verified centimetre-level localisation result, a long-duration drift evaluation, or an autonomous navigation result.
 
 ### 4. Waypoint and route construction
 
@@ -78,7 +78,7 @@ Rather than treating the map formats as interchangeable, the project retained th
 
 ## My involvement
 
-The work involved bringing up and testing the LiDAR mapping pipeline on the G1, saving and inspecting point-cloud maps, integrating and debugging the map-based localisation components, validating localisation through controlled robot movement, and developing the route-building and waypoint-calculation workflow.
+The work I can substantiate includes bringing up and testing the LiDAR mapping pipeline on the G1, saving and inspecting point-cloud maps, integrating and debugging the map-based localisation components, checking the output during controlled robot movement, and developing the route-building and waypoint-calculation workflow. I do not claim the separate LiDAR height-map work completed by a colleague.
 
 The documentation available for this project does not establish authorship of every source file or distinguish every implementation contribution from AI-assisted development. Accordingly, this case study focuses on the system integration, experiments and outcomes that are supported by the project record rather than claiming every underlying algorithm or component as original work.
 
@@ -91,7 +91,7 @@ The documentation available for this project does not establish authorship of ev
 | PCD map saving | Working |
 | ICP-based global localisation | Working in the documented setup |
 | Localisation output | Approximately 50 Hz in the recorded handoff |
-| Controlled movement check | Approximately 1–1.7 m excursion and return, with about 7 cm planar return error |
+| Controlled movement check | Approximately 1–1.7 m excursion and return; no verified ground-truth accuracy figure reported |
 | RViz route construction | Waypoint path creation and save/load functionality implemented |
 | Waypoint calculation | Distance, heading error and waypoint-arrival reporting implemented |
 | Autonomous waypoint walking | Not completed or demonstrated in the documented project stage |
